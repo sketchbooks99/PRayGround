@@ -17,7 +17,7 @@ PRayGroundは、OptiX 7を用いたC++/CUDAライブラリで、GPUによるイ�
     - Linux (Tested : g++ 13.4.0)
     - Windows (Tested : Visual Studio 2022, version 17.14.19) 
 - OptiX 8 (Tested : 8.0)
-- CMake 3.0 minimum (Tested : cmake 3.16.3)
+- CMake 3.21 minimum (Tested : cmake 3.31.9)
 
 # :inbox_tray: Cloning
 ```
@@ -81,33 +81,46 @@ CMakeの実行では、[cmake-gui](https://cmake.org/download/)を使用して�
 サポートしていません。
 
 # :bulb: Create new application
-`apps/` に新しいディレクトリを追加して、`app.h/.cpp`、`main.cpp`、`CMakeLists.txt`を修正するだけで、アプリケーションの作成が可能です。
+openFrameworks のように、アプリごとに独立した CMake プロジェクトになっています。フレームワークは `PRayGround/build` で一度だけビルドし、各アプリはそれを参照して単体で configure / ビルドします。アプリを追加するときに `PRayGround/CMakeLists.txt` を編集する必要はありません。
 
-アプリケーション作成は次の手順に沿ってください
-1. `apps/empty_app `ディレクトリを `apps/` にコピー＆ペーストして、ディレクトリ名を変更します。
-2. 作成したディレクトリ内の`CMakeLists.txt`の `empty_app` を作成するアプリケーション名に変更します。
+1. フレームワークを一度ビルドします（[How to build](#hammer-how-to-build) を参照）。このとき `build/PRayGroundConfig.cmake` も生成されます。アプリで使う構成（Debug と Release など）はすべてビルドしておいてください。サンプルが不要なら `-DPRAYGROUND_BUILD_EXAMPLES=OFF` を指定して configure できます。
+
+2. `apps/empty_app` を元に新しいアプリを生成します。アプリは PRayGround のツリーの外に置くこともできます。
 ```
-PRAYGROUND_add_executable(empty_app target_name # empty_app -> <your-app-name>
-    main.cpp 
-    app.cpp 
+# どの環境でも
+cmake -DAPP=apps/myApp -P CMake/GenerateApp.cmake
+# Windows (PowerShell)
+.\appGenerator.ps1 apps\myApp
+# Linux
+./appGenerator.sh apps/myApp
+```
+
+3. アプリ専用のビルドディレクトリで configure / ビルドします。
+```
+cmake -S apps/myApp -B apps/myApp/build      # Windows では apps/myApp/build/myApp.sln が生成されます
+cmake --build apps/myApp/build --config Release
+```
+実行ファイルは `apps/myApp/build/bin/(<Config>/)` に出力され、フレームワークの DLL もその隣にコピーされます。
+
+アプリの `CMakeLists.txt` は次のようになります。`.cu` ファイルは自動的に OptiX-IR/PTX にコンパイルされます。
+```cmake
+cmake_minimum_required(VERSION 3.21)
+project(myApp C CXX)
+
+if(NOT TARGET PRayGround::prayground)
+  set(PRAYGROUND_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "PRayGround source root")
+  find_package(PRayGround REQUIRED CONFIG PATHS "${PRAYGROUND_ROOT}/build")
+endif()
+
+prayground_add_app(myApp
+    main.cpp
+    app.cpp
     app.h
+    kernels.cu
+    OPTIONS -rdc true
 )
-
-target_compile_definitions(
-    ${target_name}
-    PRIVATE
-    APP_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-)
-
-target_link_libraries(${target_name} ${CUDA_LIBRARIES})
 ```
-3. `PRayGround/CMakeLists.txt` に、`add_subdirectory(<your-app-name>)`の行を追加します。
-```
-# Executable apps
-add_subdirectory(apps/empty_app)
-add_subdirectory(apps/<your-app-name>) # Add this line
-```
-4. レイトレーシングコードを記述し、CMakeを使ってビルドしてください。
+別の場所にあるフレームワークのビルドを使うときは `-DPRayGround_DIR=<path/to/PRayGround/build>` を指定します。`examples/` 内のサンプルも同じ構成なので、`cmake -S examples/pathtracing -B examples/pathtracing/build` のように個別にビルドできます。従来どおり `PRayGround/CMakeLists.txt` に `add_subdirectory(apps/myApp)` を書いて、フレームワークのソリューションに含めることもできます。
 
 # :art: Examples
 

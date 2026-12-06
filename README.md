@@ -17,7 +17,7 @@ Before building the project, please be sure to check requirements and your envir
     - Linux (Tested : g++ 13.4.0)
     - Windows (Tested : Visual Studio 2022, version 17.14.19) 
 - OptiX 8.0
-- CMake 3.0 minimum (Tested : cmake 3.16.3)
+- CMake 3.21 minimum (Tested : cmake 3.31.9)
 
 **Note on CUDA 11.x and __int128_t:** CUDA 11.x's libcxx has a known issue where 128-bit integer types are instantiated in device code, causing compilation errors. The CMakeLists.txt automatically adds the `-D_LIBCUDACXX_HAS_NO_INT128` compiler flag to suppress this issue. This is compatible with both OptiX 7.x and 8.x.
 
@@ -83,34 +83,46 @@ Building steps are as follows.
 Not supported.
 
 # :bulb: Create new application
-You can create your custom application by just adding new directory in `apps/` and modifying `app.h/.cpp`, `main.cpp` and `CMakeLists.txt`. 
+Like openFrameworks, every app is its own CMake project. The framework is built once in `PRayGround/build`, and each app is configured and built on its own against it, so you don't need to edit `PRayGround/CMakeLists.txt` to add an app.
 
-The procedure is as follows:
-1. Copy and paste `apps/empty_app` directory to `apps/` and rename the directory. 
-2. Modifying the app-name in `CMakeLists.txt` inside the app directory. 
+1. Build the framework once (see [How to build](#hammer-how-to-build)). This also generates `build/PRayGroundConfig.cmake`. Build every configuration your apps will use (e.g. both Debug and Release). If you don't need the examples, configure with `-DPRAYGROUND_BUILD_EXAMPLES=OFF`.
+
+2. Generate a new app from `apps/empty_app`. The app can live inside or outside the PRayGround tree.
 ```
-PRAYGROUND_add_executable(empty_app target_name # empty_app -> <your-app-name>
-    main.cpp 
-    app.cpp 
+# Any platform
+cmake -DAPP=apps/myApp -P CMake/GenerateApp.cmake
+# Windows (PowerShell)
+.\appGenerator.ps1 apps\myApp
+# Linux
+./appGenerator.sh apps/myApp
+```
+
+3. Configure and build the app in its own build directory.
+```
+cmake -S apps/myApp -B apps/myApp/build      # On Windows, opens apps/myApp/build/myApp.sln
+cmake --build apps/myApp/build --config Release
+```
+The executable goes to `apps/myApp/build/bin/(<Config>/)`, and the framework's DLLs are copied next to it.
+
+An app's `CMakeLists.txt` looks like this. `.cu` files are compiled to OptiX-IR/PTX automatically.
+```cmake
+cmake_minimum_required(VERSION 3.21)
+project(myApp C CXX)
+
+if(NOT TARGET PRayGround::prayground)
+  set(PRAYGROUND_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "PRayGround source root")
+  find_package(PRayGround REQUIRED CONFIG PATHS "${PRAYGROUND_ROOT}/build")
+endif()
+
+prayground_add_app(myApp
+    main.cpp
+    app.cpp
     app.h
+    kernels.cu
+    OPTIONS -rdc true
 )
-
-target_compile_definitions(
-    ${target_name}
-    PRIVATE
-    APP_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-)
-
-target_link_libraries(${target_name} ${CUDA_LIBRARIES})
 ```
-3. Add line of `add_subdirectory(<your-app-name>)` in `PRayGround/CMakeLists.txt`.
-```
-# Executable apps
-add_subdirectory(apps/empty_app)
-add_subdirectory(apps/<your-app-name>) # Add this line
-```
-4. Enjoy coding!
-5. Build your application using CMake.
+To use a framework build somewhere else, pass `-DPRayGround_DIR=<path/to/PRayGround/build>`. The examples in `examples/` follow the same layout, so each one can also be built on its own, e.g. `cmake -S examples/pathtracing -B examples/pathtracing/build`. You can still add an app to the framework solution with `add_subdirectory(apps/myApp)` in `PRayGround/CMakeLists.txt`.
 
 # External libraries
 - [glad](https://github.com/Dav1dde/glad) (MIT license) ... For OpenGL features

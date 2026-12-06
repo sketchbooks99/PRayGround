@@ -1,4 +1,14 @@
-PRAYGROUND_add_executable(rayTracingNextWeek target_name
+cmake_minimum_required(VERSION 3.21)
+project(rayTracingNextWeek C CXX)
+
+# Standalone build: use the framework built in <PRayGround>/build
+# (override with -DPRAYGROUND_ROOT=... or -DPRayGround_DIR=<build dir>).
+if(NOT TARGET PRayGround::prayground)
+  set(PRAYGROUND_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." CACHE PATH "PRayGround source root")
+  find_package(PRayGround REQUIRED CONFIG PATHS "${PRAYGROUND_ROOT}/build")
+endif()
+
+prayground_add_app(rayTracingNextWeek
     main.cpp 
     app.cpp 
     app.h
@@ -10,12 +20,3 @@ PRAYGROUND_add_executable(rayTracingNextWeek target_name
     kernels.cu
     OPTIONS -rdc true
 )
-
-target_compile_definitions(
-    ${target_name}
-    PRIVATE
-    APP_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-    APP_NAME_DEFINE="${target_name}"
-)
-
-target_link_libraries(${target_name} ${CUDA_LIBRARIES})

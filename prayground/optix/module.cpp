@@ -95,8 +95,12 @@ namespace prayground {
             std::string filename = pgGetFilename(filepath).string();
 
             static std::string search_directories[] = {
-                PRAYGROUND_PTX_DIR,
+                // Directories next to the executable come first so that an app built
+                // standalone (its own build tree: bin/<Config>/app.exe, OptiX inputs in bin/)
+                // never picks up stale inputs of a same-named app in the framework build.
                 pgGetExecutableDir().string(),
+                pgGetExecutableDir().parent_path().string(),
+                PRAYGROUND_PTX_DIR,
                 pgAppDir().string(),
                 pgRootDir().string(),
 #if defined(CMAKE_INTDIR)

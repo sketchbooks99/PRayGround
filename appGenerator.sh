@@ -1,24 +1,12 @@
-#!bin/sh
-
-# This is a very instant shell script to generate an application.
+#!/bin/sh
+# Create a new standalone PRayGround app from apps/empty_app.
+# Thin wrapper around CMake/GenerateApp.cmake (which also works on Windows:
+#   cmake -DAPP=apps/myApp -P CMake/GenerateApp.cmake).
 
 if [ $# -ne 1 ]; then
-    echo "Please configure the application name"
+    echo "Usage: $0 <path/to/appName>"
     exit 1
 fi
 
-if [ -e $1 ]; then
-    echo "Directory $1 exists."
-    exit
-fi
-
-mkdir -p $1
-
-cp ./apps/empty_app/* $1
-
-APP_NAME=$(basename $1)
-
-# Replace the app name in CMakeLists.txt
-sed -i "s/empty_app/$APP_NAME/g" $1/CMakeLists.txt
-
-echo "$1 is created."
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+cmake -DAPP="$1" -P "$SCRIPT_DIR/CMake/GenerateApp.cmake"

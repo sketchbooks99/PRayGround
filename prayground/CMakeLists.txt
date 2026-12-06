@@ -198,7 +198,7 @@ if (WIN32)
 endif()
 
 target_link_libraries(${pg_target} LINK_PRIVATE
-  ${GLFW_LIB_NAME}
+  glfw
   glad 
   imgui 
   ${CUDA_LIBRARIES}
@@ -223,3 +223,7 @@ if (WIN32)
 endif()
 
 target_compile_definitions(${pg_target} PRIVATE PRAYGROUND_DIR="${PRAYGROUND_DIR}")
+
+# Usage requirements, so that apps (in-tree or standalone via PRayGroundConfig.cmake)
+# get the framework include directories by linking PRayGround::prayground.
+target_include_directories(${pg_target} PUBLIC ${PRAYGROUND_INCLUDE_DIRS})

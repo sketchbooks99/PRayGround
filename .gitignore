@@ -19,3 +19,6 @@ resources/
 
 *.DS_Store
 
+
+build-*/
+*/build/

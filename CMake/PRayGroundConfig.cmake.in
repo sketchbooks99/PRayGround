@@ -1,0 +1,80 @@
+# =============================================================================
+# PRayGroundConfig.cmake (generated from CMake/PRayGroundConfig.cmake.in)
+#
+# Lets an application be configured on its own, openFrameworks-style:
+#
+#   cmake_minimum_required(VERSION 3.21)
+#   project(myApp C CXX)
+#   find_package(PRayGround REQUIRED CONFIG PATHS "<PRayGround>/build")
+#   prayground_add_app(myApp main.cpp app.cpp app.h kernels.cu OPTIONS -rdc true)
+#
+# The framework must have been configured and built (in the configurations the
+# app uses, e.g. Debug/Release) in the build tree that holds this file.
+# =============================================================================
+
+if(PRAYGROUND_CONFIG_LOADED)
+  return()
+endif()
+set(PRAYGROUND_CONFIG_LOADED TRUE)
+
+set(PRAYGROUND_CONSUMER TRUE)
+set(PRAYGROUND_DIR "@PRAYGROUND_DIR@")
+set(PRAYGROUND_BUILD_DIR "@CMAKE_BINARY_DIR@")
+
+# ---------------------------------------------------------------------------
+# Toolchain settings that must match the framework build
+# ---------------------------------------------------------------------------
+set(OptiX_PATH "@OptiX_PATH@" CACHE PATH "Path to the OptiX SDK" FORCE)
+if(NOT CUDA_TOOLKIT_ROOT_DIR)
+  set(CUDA_TOOLKIT_ROOT_DIR "@CUDA_TOOLKIT_ROOT_DIR@" CACHE PATH "Toolkit location.")
+endif()
+set(CUDA_MIN_SM_TARGET "@CUDA_MIN_SM_TARGET@" CACHE STRING "Minimum CUDA SM architecture to use for compilation." FORCE)
+
+# The library decides at compile time whether it loads .optixir or .ptx files,
+# so the app has to generate the same kind. The *_INTERNAL values keep the
+# reset logic in PRayGroundSetup.cmake from discarding these.
+set(CUDA_NVRTC_ENABLED @CUDA_NVRTC_ENABLED@ CACHE BOOL "Use NVRTC to compile OPTIXIR/PTX at run-time" FORCE)
+set(CUDA_NVRTC_ENABLED_INTERNAL @CUDA_NVRTC_ENABLED@ CACHE INTERNAL "" FORCE)
+set(PRAYGROUND_INPUT_ENABLE_OPTIXIR_SUPPORT @PRAYGROUND_INPUT_ENABLE_OPTIXIR_SUPPORT@ CACHE BOOL "Enable support for generating OptiX-IR targetted input files" FORCE)
+set(PRAYGROUND_INPUT_ENABLE_OPTIXIR_SUPPORT_INTERNAL @PRAYGROUND_INPUT_ENABLE_OPTIXIR_SUPPORT@ CACHE INTERNAL "" FORCE)
+set(PRAYGROUND_INPUT_GENERATE_OPTIXIR @PRAYGROUND_INPUT_GENERATE_OPTIXIR@ CACHE BOOL "Generate Optix-IR OptiX shaders" FORCE)
+set(PRAYGROUND_INPUT_GENERATE_PTX @PRAYGROUND_INPUT_GENERATE_PTX@ CACHE BOOL "Generate PTX OptiX shaders" FORCE)
+if(WIN32)
+  set(RELEASE_USE_STATIC_CRT @RELEASE_USE_STATIC_CRT@ CACHE BOOL "Build using the static CRT library" FORCE)
+endif()
+
+include("${PRAYGROUND_DIR}/CMake/PRayGroundSetup.cmake")
+
+# ---------------------------------------------------------------------------
+# Output layout of the app (mirrors the framework: <build>/bin/<Config>/app.exe,
+# generated OptiX inputs in <build>/bin)
+# ---------------------------------------------------------------------------
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CUDA_GENERATED_OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin")
+
+# ---------------------------------------------------------------------------
+# Imported framework targets
+# ---------------------------------------------------------------------------
+include(CMakeFindDependencyMacro)
+find_dependency(OpenGL)
+if(UNIX)
+  set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+  find_dependency(Threads)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/PRayGroundTargets.cmake")
+
+set(PRAYGROUND_INCLUDE_DIRS
+  "${PRAYGROUND_DIR}"
+  "${PRAYGROUND_DIR}/prayground/ext"
+  "${PRAYGROUND_BUILD_DIR}"            # prayground_config.h
+  "${PRAYGROUND_BUILD_DIR}/include"
+  ${CUDA_INCLUDE_DIRS}
+  "${OptiX_INCLUDE}"
+)
+
+include("${PRAYGROUND_DIR}/CMake/PRayGroundApp.cmake")
+
+set(PRayGround_FOUND TRUE)

@@ -4,6 +4,7 @@
 #   ./appGenerator.sh apps/myApp
 #   ./appGenerator.sh apps/myApp --build            # create, then build with appBuild.sh
 #   ./appGenerator.sh apps/myApp --build --run      # ...and run it
+#   ./appGenerator.sh apps/myApp --open             # ...or open it in Visual Studio
 #
 # Other options (-c/--config, --optix, ...) are passed to appBuild.sh.
 # Works on Windows too without this wrapper:
@@ -11,7 +12,7 @@
 set -e
 
 if [ $# -lt 1 ]; then
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
 fi
 
@@ -20,7 +21,7 @@ APP=$1; shift
 
 BUILD=0
 for a in "$@"; do
-    case "$a" in --build|-b|--run|-r) BUILD=1 ;; esac
+    case "$a" in --build|-b|--run|-r|--open|-o) BUILD=1 ;; esac
 done
 
 cmake -DAPP="$APP" -P "$SCRIPT_DIR/CMake/GenerateApp.cmake"

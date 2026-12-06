@@ -93,7 +93,7 @@ Like openFrameworks, every app is its own CMake project. The framework is built 
 cmake -DAPP=apps/myApp -P CMake/GenerateApp.cmake
 # Windows (PowerShell)
 .\appGenerator.ps1 apps\myApp
-# Linux
+# Linux / Git Bash
 ./appGenerator.sh apps/myApp
 ```
 
@@ -114,9 +114,10 @@ The executable goes to `apps/myApp/build/bin/(<Config>/)`, and the framework's D
 .\appBuild.ps1 examples\pathtracing -Run         # examples work too
 .\appBuild.ps1 apps\myApp -Open                  # open the Visual Studio solution
 
-# Linux
+# Linux / Git Bash
 ./appGenerator.sh apps/myApp --build --run
 ./appBuild.sh apps/myApp --config Debug --run
+./appBuild.sh apps/myApp --open                 # Git Bash: open the Visual Studio solution
 ```
 If the framework has not been configured yet, pass the OptiX SDK path (`-OptiXPath` / `--optix`) or set the `OptiX_PATH` environment variable. Other options: `-Clean`/`--clean` (reconfigure the app from scratch), `-SkipFramework`/`--skip-framework`, `-FrameworkBuildDir`/`--framework-build` (or the `PRAYGROUND_BUILD_DIR` environment variable).
 

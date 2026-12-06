@@ -91,7 +91,7 @@ openFrameworks のように、アプリごとに独立した CMake プロジェ�
 cmake -DAPP=apps/myApp -P CMake/GenerateApp.cmake
 # Windows (PowerShell)
 .\appGenerator.ps1 apps\myApp
-# Linux
+# Linux / Git Bash
 ./appGenerator.sh apps/myApp
 ```
 
@@ -112,9 +112,10 @@ cmake --build apps/myApp/build --config Release
 .\appBuild.ps1 examples\pathtracing -Run         # サンプルにも使えます
 .\appBuild.ps1 apps\myApp -Open                  # Visual Studio のソリューションを開く
 
-# Linux
+# Linux / Git Bash
 ./appGenerator.sh apps/myApp --build --run
 ./appBuild.sh apps/myApp --config Debug --run
+./appBuild.sh apps/myApp --open                 # Git Bash: Visual Studio のソリューションを開く
 ```
 フレームワークがまだ configure されていない場合は、OptiX SDK のパスを指定するか（`-OptiXPath` / `--optix`）、環境変数 `OptiX_PATH` を設定してください。そのほかのオプション: `-Clean`/`--clean`（アプリを configure し直す）、`-SkipFramework`/`--skip-framework`、`-FrameworkBuildDir`/`--framework-build`（環境変数 `PRAYGROUND_BUILD_DIR` でも指定可）。
 

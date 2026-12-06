@@ -104,6 +104,23 @@ cmake --build apps/myApp/build --config Release
 ```
 The executable goes to `apps/myApp/build/bin/(<Config>/)`, and the framework's DLLs are copied next to it.
 
+### Helper scripts
+`appBuild` does all of the above in one go: it builds the framework incrementally (configuring it first if needed), configures the app if needed, builds it, and optionally runs it. `appGenerator` can call it right after creating an app.
+```
+# Windows (PowerShell)
+.\appGenerator.ps1 apps\myApp -Build -Run        # create, build and run
+.\appBuild.ps1 apps\myApp                        # build (Release)
+.\appBuild.ps1 apps\myApp -Config Debug -Run     # build Debug and run
+.\appBuild.ps1 examples\pathtracing -Run         # examples work too
+.\appBuild.ps1 apps\myApp -Open                  # open the Visual Studio solution
+
+# Linux
+./appGenerator.sh apps/myApp --build --run
+./appBuild.sh apps/myApp --config Debug --run
+```
+If the framework has not been configured yet, pass the OptiX SDK path (`-OptiXPath` / `--optix`) or set the `OptiX_PATH` environment variable. Other options: `-Clean`/`--clean` (reconfigure the app from scratch), `-SkipFramework`/`--skip-framework`, `-FrameworkBuildDir`/`--framework-build` (or the `PRAYGROUND_BUILD_DIR` environment variable).
+
+
 An app's `CMakeLists.txt` looks like this. `.cu` files are compiled to OptiX-IR/PTX automatically.
 ```cmake
 cmake_minimum_required(VERSION 3.21)

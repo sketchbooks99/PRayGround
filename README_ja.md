@@ -102,6 +102,23 @@ cmake --build apps/myApp/build --config Release
 ```
 実行ファイルは `apps/myApp/build/bin/(<Config>/)` に出力され、フレームワークの DLL もその隣にコピーされます。
 
+### 補助スクリプト
+`appBuild` を使うと、上の手順を1回で実行できます。フレームワークの差分ビルド（未 configure なら configure も）、アプリの configure（必要な場合だけ）、ビルド、必要なら実行まで行います。`appGenerator` からアプリ作成の直後に呼ぶこともできます。
+```
+# Windows (PowerShell)
+.\appGenerator.ps1 apps\myApp -Build -Run        # 作成・ビルド・実行
+.\appBuild.ps1 apps\myApp                        # ビルド（Release）
+.\appBuild.ps1 apps\myApp -Config Debug -Run     # Debug でビルドして実行
+.\appBuild.ps1 examples\pathtracing -Run         # サンプルにも使えます
+.\appBuild.ps1 apps\myApp -Open                  # Visual Studio のソリューションを開く
+
+# Linux
+./appGenerator.sh apps/myApp --build --run
+./appBuild.sh apps/myApp --config Debug --run
+```
+フレームワークがまだ configure されていない場合は、OptiX SDK のパスを指定するか（`-OptiXPath` / `--optix`）、環境変数 `OptiX_PATH` を設定してください。そのほかのオプション: `-Clean`/`--clean`（アプリを configure し直す）、`-SkipFramework`/`--skip-framework`、`-FrameworkBuildDir`/`--framework-build`（環境変数 `PRAYGROUND_BUILD_DIR` でも指定可）。
+
+
 アプリの `CMakeLists.txt` は次のようになります。`.cu` ファイルは自動的に OptiX-IR/PTX にコンパイルされます。
 ```cmake
 cmake_minimum_required(VERSION 3.21)
